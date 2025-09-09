@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FlipboardComponent } from "../components/FlipboardSimulator";
 import { Input } from "../components/ui/input";
 import { Card, CardContent, CardHeader } from "../components/ui/card";
@@ -9,13 +9,39 @@ import {
   TabsTrigger,
 } from "../components/ui/tabs";
 import { BirthdayComponent } from "../components/BirthdayPicker";
-import { Button } from "../components/ui/button";
 
 export default function Home() {
   const [inputValue, setInputValue] = useState("");
   const [birthdays, setBirthdays] = useState<{ name: string; date: Date }[]>(
     []
   );
+  const [content, setContent] = useState("Welcome to the Dashboard Prototype!");
+
+  useEffect(() => {
+    const today = new Date();
+    if (inputValue && inputValue.trim() !== "") {
+      setContent(inputValue);
+      return;
+    }
+    const birthdayToday = birthdays.some(
+      (b) =>
+        b.date.getDate() === today.getDate() &&
+        b.date.getMonth() === today.getMonth()
+    );
+    if (birthdayToday) {
+      const birthdayMessages = birthdays
+        .filter(
+          (b) =>
+            b.date.getDate() === today.getDate() &&
+            b.date.getMonth() === today.getMonth()
+        )
+        .map((b) => `Happy Birthday ${b.name}!`)
+        .join(" ");
+      setContent(birthdayMessages);
+    } else {
+      setContent("Welcome to the Dashboard Prototype!");
+    }
+  }, [birthdays, inputValue]);
 
   return (
     <>
@@ -23,18 +49,7 @@ export default function Home() {
       <div className="flex flex-row justify-center gap-10 mt-10">
         <FlipboardComponent
           isPlaying={true}
-          content={
-            birthdays.some(
-              (b) => b.date.toDateString() === new Date().toDateString()
-            )
-              ? birthdays
-                  .filter(
-                    (b) => b.date.toDateString() === new Date().toDateString()
-                  )
-                  .map((b) => `Happy Birthday ${b.name}!`)
-                  .join(" ")
-              : inputValue
-          }
+          content={content || "Welcome to the Dashboard Prototype!"}
         />
         <Tabs defaultValue="manual" className="min-w-md">
           <TabsList>
